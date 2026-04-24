@@ -11,6 +11,8 @@
 <meta property="og:image" content="https://shuryhev.github.io/lumen/assets/og.png">
 <meta name="theme-color" content="#09090b">
 <link rel="icon" href="assets/lumen.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/favicon-128.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon-128.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -157,6 +159,132 @@
       <div class="orb-ring orb-ring--1"></div>
       <div class="orb-ring orb-ring--2"></div>
       <div class="orb-ring orb-ring--3"></div>
+    </div>
+  </section>
+
+  <!-- FEATURES DESTACADAS -->
+  <section class="features">
+    <p class="pitch__kicker reveal">Lo que hace diferente a Lumen</p>
+    <h2 class="pillars__title reveal">
+      Detalles que no<br>encontrarás en otro lado.
+    </h2>
+    <div class="features__grid">
+
+      <article class="feat feat--large reveal">
+        <div class="feat__visual">
+          <svg viewBox="0 0 200 120" width="100%" height="100%" fill="none">
+            <defs>
+              <radialGradient id="g1" cx="50%" cy="50%"><stop offset="0" stop-color="#8ab4ff" stop-opacity="0.8"/><stop offset="1" stop-color="#8ab4ff" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect x="10" y="10" width="180" height="100" rx="6" fill="#1a1c24" stroke="rgba(255,255,255,0.1)"/>
+            <rect x="10" y="10" width="180" height="14" rx="6" fill="rgba(255,255,255,0.04)"/>
+            <circle cx="18" cy="17" r="2.5" fill="#ff5f57"/>
+            <circle cx="27" cy="17" r="2.5" fill="#febc2e"/>
+            <circle cx="36" cy="17" r="2.5" fill="#28c840"/>
+            <rect x="22" y="40" width="70" height="7" rx="2" fill="rgba(255,255,255,0.3)"/>
+            <rect x="22" y="54" width="120" height="5" rx="2" fill="rgba(255,255,255,0.12)"/>
+            <rect x="22" y="64" width="90" height="5" rx="2" fill="rgba(255,255,255,0.12)"/>
+            <rect x="22" y="74" width="110" height="5" rx="2" fill="rgba(255,255,255,0.12)"/>
+            <!-- AI cursor -->
+            <circle cx="140" cy="68" r="30" fill="url(#g1)"/>
+            <circle cx="140" cy="68" r="6" fill="#8ab4ff">
+              <animate attributeName="r" values="5;7;5" dur="1.6s" repeatCount="indefinite"/>
+            </circle>
+            <g transform="translate(149, 62)">
+              <rect width="38" height="14" rx="7" fill="rgba(14,14,20,0.9)" stroke="rgba(138,180,255,0.4)"/>
+              <text x="19" y="10" text-anchor="middle" font-family="Inter" font-size="8" fill="#cfe0ff" font-weight="500">✦ Claude</text>
+            </g>
+          </svg>
+        </div>
+        <div class="feat__body">
+          <h3>Cursor visible de la IA</h3>
+          <p>Cuando la IA actúa sobre tu interfaz, <strong>lo ves pasar</strong>. El cursor se mueve a donde va a clicar, se anima al pulsar, y la etiqueta "Claude" deja claro quién lo hace. Control y transparencia a la vez.</p>
+        </div>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <path d="M14 20c0-4 4-8 10-8s10 4 10 8v8c0 4-4 8-10 8s-10-4-10-8v-8z"/>
+            <path d="M24 36v4M20 40h8"/>
+            <circle cx="24" cy="24" r="2" fill="#8ab4ff"/>
+          </svg>
+        </div>
+        <h3>Voz local, sin cuota</h3>
+        <p>Whisper transcribe offline. Un modelo ligero responde la conversación. El modelo grande entra solo cuando lo necesitas. Habla sin ver el contador de tokens sudar.</p>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <rect x="6" y="10" width="20" height="28" rx="3"/>
+            <rect x="22" y="18" width="20" height="20" rx="3" fill="rgba(138,180,255,0.18)" stroke-width="1"/>
+            <path d="M18 20 L18 28 M18 32 L18 32"/>
+          </svg>
+        </div>
+        <h3>Importa tu setup</h3>
+        <p>¿Ya tenías Claude Code en otra máquina? Tráete todo en un click. Lumen te da un dictamen honesto: qué conservar, qué tiene riesgo, qué mejorar.</p>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="36" cy="12" r="5"/>
+            <circle cx="24" cy="36" r="5"/>
+            <path d="M15 16 L21 31 M33 16 L27 31 M17 12 L31 12"/>
+          </svg>
+        </div>
+        <h3>Colaboración P2P</h3>
+        <p>Comparte un proyecto con otro Lumen en tiempo real. Sin servidor en medio. Vuestros dos Claudes comparten un pizarrón para no pisarse.</p>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <path d="M24 6 L38 12 L38 24 C38 32 32 38 24 42 C16 38 10 32 10 24 L10 12 Z"/>
+            <path d="M18 24 L22 28 L30 20" stroke-width="2"/>
+          </svg>
+        </div>
+        <h3>Sandbox real</h3>
+        <p>AppArmor a nivel kernel. Lumen no puede leer tus claves SSH, GnuPG, AWS ni keyrings. Ni aunque se lo pidas por error — el sistema se niega.</p>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <path d="M8 12 L40 12 M8 24 L40 24 M8 36 L40 36"/>
+            <circle cx="14" cy="12" r="2" fill="#8ab4ff" stroke="none"/>
+            <circle cx="22" cy="24" r="2" fill="#8ab4ff" stroke="none"/>
+            <circle cx="32" cy="36" r="2" fill="#8ab4ff" stroke="none"/>
+          </svg>
+        </div>
+        <h3>Audit log en vivo</h3>
+        <p>Cada acción sensible queda registrada con timestamp. Lo abres desde Ajustes → Seguridad. Nada sucede a tu espalda.</p>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <rect x="8" y="14" width="32" height="22" rx="2"/>
+            <path d="M16 20 L16 26 M22 18 L22 30 M28 22 L28 28 M34 16 L34 32"/>
+          </svg>
+        </div>
+        <h3>Automatizaciones visuales</h3>
+        <p>Crea tareas programadas con un wizard sin abrir <code>crontab -e</code>. Lumen te explica en humano lo que harán.</p>
+      </article>
+
+      <article class="feat reveal">
+        <div class="feat__icon">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="#8ab4ff" stroke-width="1.5">
+            <path d="M24 4 L44 14 L44 34 L24 44 L4 34 L4 14 Z"/>
+            <path d="M24 4 L24 24 M4 14 L24 24 M44 14 L24 24"/>
+          </svg>
+        </div>
+        <h3>MCPs, pero auditados</h3>
+        <p>Activa los MCPs oficiales en un toggle. El proxy MCP-Scan detecta prompt injection en tiempo real antes de que llegue a tu Claude.</p>
+      </article>
+
     </div>
   </section>
 
