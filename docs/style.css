@@ -202,43 +202,49 @@ section { padding: 110px clamp(20px, 6vw, 60px); max-width: var(--max); margin: 
 }
 .pitch__title--muted { color: var(--text-dim); }
 
-/* ─── PITCH (problem/solution) ────── */
+/* ─── PITCH (por qué Lumen) ────────── */
 .pitch { text-align: center; }
-.pitch__split {
+.pitch__lead {
+  font-size: clamp(14px, 1.15vw, 17px);
+  color: var(--text-dim);
+  max-width: 640px;
+  margin: 0 auto 60px;
+  line-height: 1.65;
+}
+.pitch__pillars {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-top: 60px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
   text-align: left;
 }
-.pitch__col {
-  padding: 32px;
+.pitch__pillar {
+  padding: 32px 28px;
   background: var(--bg-elev);
   border: 0.5px solid var(--border);
   border-radius: var(--radius-lg);
+  transition: all 0.3s var(--ease);
 }
-.pitch__label {
-  display: inline-block;
-  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.18em;
-  padding: 4px 10px;
-  border-radius: 999px;
+.pitch__pillar:hover {
+  border-color: var(--accent-border);
+  background: var(--bg-elev-2);
+  transform: translateY(-3px);
+}
+.pitch__pillar-num {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 0.5px solid var(--accent-border);
+  border-radius: 10px;
   margin-bottom: 18px;
-  font-weight: 500;
 }
-.pitch__label--bad  { background: rgba(231, 114, 93, 0.12); color: var(--bad); border: 0.5px solid rgba(231, 114, 93, 0.3); }
-.pitch__label--good { background: rgba(91, 216, 148, 0.12); color: var(--good); border: 0.5px solid rgba(91, 216, 148, 0.3); }
-.pitch__list { list-style: none; padding: 0; }
-.pitch__list li {
-  padding: 10px 0 10px 26px;
-  color: var(--text-dim);
-  font-size: 14px;
-  position: relative;
-  border-top: 0.5px solid var(--border);
+.pitch__pillar h3 {
+  font-size: 17px; font-weight: 500; margin-bottom: 8px;
+  letter-spacing: -0.015em;
 }
-.pitch__list li:first-child { border-top: none; }
-.pitch__list li::before {
-  content: "·"; position: absolute; left: 6px; top: 10px;
-  color: var(--text-mute); font-weight: 700;
+.pitch__pillar p {
+  font-size: 13.5px; color: var(--text-dim); line-height: 1.6;
 }
 
 /* ─── PILLARS ──────────────────────── */
