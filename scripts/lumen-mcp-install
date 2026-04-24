@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Auto-registra lumen-control en ~/.claude.json para que Claude Code
+integrado en Lumen tenga acceso a las tools lumen_* desde el primer arranque.
+
+Se ejecuta automáticamente al instalar Lumen (.deb postinst) o manualmente.
+"""
+import json
+import os
+import sys
+
+CONFIG_PATH = os.path.expanduser("~/.claude.json")
+SERVER_NAME = "lumen-control"
+SERVER_DEF = {
+    "command": "lumen-mcp-control",
+    "description": "Control de Lumen OS — Claude puede navegar y actuar en la interfaz.",
+}
+
+def main():
+    config = {}
+    if os.path.exists(CONFIG_PATH):
+        try:
+            with open(CONFIG_PATH) as f:
+                config = json.load(f)
+        except json.JSONDecodeError as e:
+            print(f"⚠  {CONFIG_PATH} existe pero no es JSON válido: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    mcp = config.setdefault("mcpServers", {})
+    if SERVER_NAME in mcp and mcp[SERVER_NAME].get("command") == "lumen-mcp-control":
+        print(f"✓ {SERVER_NAME} ya registrado")
+        return
+
+    mcp[SERVER_NAME] = SERVER_DEF
+    with open(CONFIG_PATH, "w") as f:
+        json.dump(config, f, indent=2, ensure_ascii=False)
+    print(f"✓ {SERVER_NAME} añadido a {CONFIG_PATH}")
+    print("   Claude Code podrá usar lumen_navigate, lumen_click, lumen_type, etc.")
+
+if __name__ == "__main__":
+    main()

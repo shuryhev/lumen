@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Lumen
+Comment=Tema del sistema Lumen — hairlines, tipografía fina, consistente con la gema
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Lumen
+MetacityTheme=Lumen
+IconTheme=Lumen
+CursorTheme=Adwaita
+ButtonLayout=close,minimize,maximize:menu

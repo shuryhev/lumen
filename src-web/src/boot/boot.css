@@ -1,0 +1,634 @@
+/* ═══════════════════════════════════════
+   Boot Screen — overlay completo
+   ═══════════════════════════════════════ */
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #09090B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.boot-screen.boot-exit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ─── Columna principal centrada ─── */
+.boot-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ─── Gem host ─── */
+.boot-gem-host {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+              margin-bottom 0.55s ease;
+  width: 56px;
+  height: 68px;
+  margin-bottom: 0;
+}
+
+.boot-screen[data-state="login"] .boot-gem-host,
+.boot-screen[data-state="profile"] .boot-gem-host {
+  width: 40px;
+  height: 48px;
+  margin-bottom: 0;
+}
+
+/* Durante loading la gema se ancla exactamente donde caerá la gema del escritorio.
+   Shell.js mide .welcome__gem (X e Y) y setea --welcome-gem-offset-x/y. */
+.boot-screen[data-state="loading"] .boot-content {
+  position: static;
+}
+.boot-screen[data-state="loading"] .boot-gem-host {
+  position: fixed;
+  top:  calc(50% + var(--welcome-gem-offset-y, 0px));
+  left: calc(50% + var(--welcome-gem-offset-x, 0px));
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 48px;
+}
+/* Durante loading escondemos el wordmark "Lumen" debajo, porque la welcome del
+   escritorio mostrará el wordmark a la DERECHA de la gema. Así evitamos el salto
+   visual cuando el boot se desvanece. */
+.boot-screen[data-state="loading"] .boot-wordmark--sub {
+  opacity: 0 !important;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  margin-top: 0;
+}
+
+.boot-gem {
+  width: 100%;
+  height: 100%;
+  color: white;
+  opacity: 0;
+}
+
+@keyframes gemAppear {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.boot-gem.gem-appear {
+  animation: gemAppear 0.8s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+}
+
+/* Flicker de encendido — simula una bombilla fallando.
+   Secuencia: intento breve → falla → pausas → intentos más largos → estabilización.
+   Los cambios instantáneos (steps) son la clave para que parezca eléctrico,
+   no un fade suave. */
+@keyframes flickerOn {
+  /* Primer intento — fallido */
+  0%,    1.9%  { opacity: 0; }
+  2.0%,  2.3%  { opacity: 0.85; }
+  2.4%,  6%    { opacity: 0; }
+
+  /* Pausa larga */
+  6%,   11%    { opacity: 0; }
+
+  /* Segundo intento — dos chispazos */
+  11.2%, 11.6% { opacity: 0.9; }
+  11.7%, 12.5% { opacity: 0; }
+  12.7%, 13.2% { opacity: 0.55; }
+  13.3%, 17%   { opacity: 0; }
+
+  /* Pausa media */
+  17%,  22%    { opacity: 0; }
+
+  /* Tercer intento — más sostenido */
+  22.2%, 23.5% { opacity: 0.95; }
+  23.6%, 24%   { opacity: 0.1;  }
+  24.2%, 26%   { opacity: 0.7;  }
+  26.2%, 27%   { opacity: 0;    }
+
+  /* Inicio de estabilización — titila rápido */
+  30%          { opacity: 0.85; }
+  31%          { opacity: 0.25; }
+  32%          { opacity: 0.92; }
+  33%          { opacity: 0.4;  }
+  34%          { opacity: 0.88; }
+  35%, 35.5%   { opacity: 0;    }
+
+  /* Ya casi encendida — pequeños parpadeos residuales */
+  38%          { opacity: 0.95; }
+  42%          { opacity: 0.7;  }
+  46%          { opacity: 1;    }
+  49%          { opacity: 0.6;  }
+  52%          { opacity: 1;    }
+  55%, 55.8%   { opacity: 0.35; }
+  58%          { opacity: 1;    }
+
+  /* Últimos temblores */
+  64%          { opacity: 1;    }
+  65.5%        { opacity: 0.55; }
+  67%          { opacity: 1;    }
+  72%          { opacity: 1;    }
+  74%          { opacity: 0.75; }
+  76%          { opacity: 1;    }
+
+  /* Estabilizada */
+  80%, 100%    { opacity: 1;    }
+}
+
+.boot-gem.gem-flicker {
+  animation: flickerOn 2.8s steps(1, end) forwards;
+}
+
+
+/* ─── Wordmark ─── */
+.boot-wordmark {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 300;
+  font-size: 32px;
+  letter-spacing: -0.048em;
+  color: rgba(255, 255, 255, 0.88);
+  opacity: 0;
+  margin-top: 14px;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.6s ease;
+  height: 0;
+  overflow: hidden;
+}
+
+/* El wordmark grande (boot state) empieza oculto; JS lo muestra con delay */
+.boot-wordmark--boot {
+  font-size: 32px;
+}
+
+/* Wordmark compacto para login/profile/loading */
+.boot-wordmark--sub {
+  font-size: 22px;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transition: opacity 0.4s ease, max-height 0.5s ease, margin-top 0.4s ease;
+}
+
+.boot-screen[data-state="login"] .boot-wordmark--sub,
+.boot-screen[data-state="profile"] .boot-wordmark--sub,
+.boot-screen[data-state="loading"] .boot-wordmark--sub {
+  opacity: 1;
+  max-height: 40px;
+  margin-top: 10px;
+  overflow: visible;
+}
+
+/* ─── Cards (login, profile, loading) ─── */
+.boot-card {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  width: 340px;
+  display: none;
+}
+
+.boot-card.boot-card--active {
+  display: block;
+  animation: card-in 0.35s ease forwards;
+  pointer-events: auto;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Login card ─── */
+.boot-login {
+  margin-top: 20px;
+  padding: 24px 28px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+}
+
+.boot-login__title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 6px;
+}
+
+.boot-login__sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.28);
+  margin-bottom: 18px;
+  letter-spacing: -0.01em;
+}
+
+.boot-auth-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  min-height: 24px;
+}
+
+.boot-auth-status .tick {
+  display: none;
+  color: #4ade80;
+  font-size: 15px;
+  transform-origin: center;
+}
+
+@keyframes tickIn {
+  0%   { transform: scale(0) rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(1.25) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.boot-auth-status.detected { color: #4ade80; }
+.boot-auth-status.detected .tick {
+  display: block;
+  animation: tickIn 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+}
+
+.boot-auth-status.checking::after {
+  content: "";
+  width: 10px; height: 10px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-top-color: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.boot-auth-status.not-installed {
+  color: #ffa94d;
+}
+.boot-auth-status.not-installed::before {
+  content: "⚠";
+  font-size: 14px;
+  color: #ffa94d;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Install onboarding ─── */
+.boot-install {
+  margin: 14px 0 14px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 0.5px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+}
+.boot-install__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.boot-install__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.boot-install__num {
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.boot-install__title {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+}
+.boot-install__desc {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.38);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  margin-bottom: 4px;
+}
+.boot-install__desc code {
+  font-family: 'SF Mono', 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.boot-install__link {
+  display: inline-block;
+  font-size: 10.5px;
+  color: #7fb1ff;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  margin-top: 1px;
+  margin-right: 10px;
+}
+.boot-install__link:hover { text-decoration: underline; }
+.boot-install__cmd {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  font-family: 'SF Mono', monospace;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0;
+  user-select: all;
+}
+
+.boot-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  font-family: 'SF Mono', 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.80);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.boot-input:focus {
+  border-color: rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.boot-input::placeholder { color: rgba(255, 255, 255, 0.18); }
+
+.boot-input-hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.22);
+  margin-top: 6px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.boot-input-hint:hover { color: rgba(255, 255, 255, 0.45); }
+
+/* ─── Boot button ─── */
+.boot-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  border: 0.5px solid transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+
+.boot-btn:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.28);
+  cursor: default;
+}
+
+.boot-btn:not(:disabled) {
+  background: rgba(255, 255, 255, 0.88);
+  color: #09090B;
+}
+
+.boot-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+}
+
+.boot-btn:not(:disabled):active { transform: scale(0.98); }
+
+/* ─── Profile section ─── */
+.boot-profiles {
+  margin-top: 20px;
+  width: 380px;
+}
+
+.boot-profiles__title {
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.88);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.boot-profiles__sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.28);
+  text-align: center;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.boot-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.boot-profile-card {
+  padding: 14px 13px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 0.5px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.boot-profile-card:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.boot-profile-card.selected {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+/* ─── MCP Discovery ─── */
+.boot-mcps { width: 500px; }
+.boot-mcps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  padding: 2px;
+}
+.boot-mcp-card {
+  position: relative;
+  padding: 10px 12px 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 0.5px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.boot-mcp-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.boot-mcp-card.selected {
+  background: rgba(138, 180, 255, 0.08);
+  border-color: rgba(138, 180, 255, 0.35);
+}
+.boot-mcp-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+  padding-right: 22px;
+}
+.boot-mcp-card__name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+.boot-mcp-card__trust {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+.boot-mcp-card__trust--official  { background: rgba(91, 216, 148, 0.14); color: #8ee0ad; }
+.boot-mcp-card__trust--verified  { background: rgba(138, 180, 255, 0.14); color: #9cc0ff; }
+.boot-mcp-card__trust--community { background: rgba(231, 170, 93, 0.12); color: #e5c28a; }
+.boot-mcp-card__desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.4;
+  padding-right: 22px;
+}
+.boot-mcp-card__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(138, 180, 255, 0.85);
+  color: #09090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.boot-mcp-card.selected .boot-mcp-card__check {
+  opacity: 1;
+  transform: scale(1);
+}
+.boot-mcps__footer {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.boot-btn--ghost {
+  background: transparent;
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  flex: 0 0 auto;
+}
+.boot-mcps__loading, .boot-mcps__error {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  padding: 20px;
+  font-size: 12px;
+}
+.boot-mcps__error { color: #e7725d; }
+
+.boot-screen[data-state="mcps"] .boot-wordmark--sub {
+  opacity: 1;
+  max-height: 40px;
+  margin-top: 10px;
+  overflow: visible;
+}
+
+.boot-profile-card__icon {
+  font-size: 18px;
+  margin-bottom: 7px;
+  filter: grayscale(1);
+}
+
+.boot-profile-card__name {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 3px;
+}
+
+.boot-profile-card__desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.28);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* ─── Loading text ─── */
+.boot-loading-text {
+  margin-top: 20px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease 1.2s;
+}
+.boot-screen[data-state="loading"] .boot-loading-text {
+  position: fixed;
+  top:  calc(50% + var(--welcome-gem-offset-y, 0px) + 44px);
+  left: calc(50% + var(--welcome-gem-offset-x, 0px));
+  transform: translateX(-50%);
+  margin-top: 0;
+  text-align: center;
+}
+
+.boot-loading-text.visible { opacity: 1; }
+
+.boot-loading-text__sub {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.25);
+}

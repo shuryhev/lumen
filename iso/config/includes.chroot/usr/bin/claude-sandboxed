@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Wrapper que ejecuta Claude Code CLI dentro de un namespace bubblewrap.
+# Claude sólo ve: el proyecto activo + binarios del sistema + /tmp.
+# NO puede leer /home completo, /etc/shadow, /root, otros usuarios, ni ~/.ssh.
+#
+# Lumen puede invocar este wrapper en lugar de `claude` directo cuando el
+# usuario active el modo "paranoid sandbox" en Settings → Seguridad.
+
+set -e
+
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
+LUMEN_HOME="$HOME/.lumen"
+CLAUDE_HOME="$HOME/.claude"
+
+exec bwrap \
+  --ro-bind /usr /usr \
+  --ro-bind /bin /bin \
+  --ro-bind /lib /lib \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /etc/resolv.conf /etc/resolv.conf \
+  --ro-bind /etc/ca-certificates /etc/ca-certificates \
+  --ro-bind /etc/ssl /etc/ssl \
+  --ro-bind-try /etc/alternatives /etc/alternatives \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --bind "$PROJECT_DIR" "$PROJECT_DIR" \
+  --bind "$LUMEN_HOME" "$LUMEN_HOME" \
+  --bind "$CLAUDE_HOME" "$CLAUDE_HOME" \
+  --bind-try "$HOME/.claude.json" "$HOME/.claude.json" \
+  --chdir "$PROJECT_DIR" \
+  --setenv HOME "$HOME" \
+  --setenv USER "$USER" \
+  --unshare-user-try \
+  --unshare-ipc \
+  --unshare-pid \
+  --unshare-uts \
+  --die-with-parent \
+  --new-session \
+  /usr/bin/claude "$@"

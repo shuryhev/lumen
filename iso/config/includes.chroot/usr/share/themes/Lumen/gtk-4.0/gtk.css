@@ -1,0 +1,137 @@
+/* Lumen GTK3 theme — hairlines, fondo casi negro, texto blanco tenue.
+ * Principios del brief:
+ *   - border: 0.5px solid rgba(255,255,255,0.07) en vez de bordes gruesos
+ *   - tipografía Inter, peso 300-500, sin bold innecesario
+ *   - sin gradientes vistosos, sólo rgba(255,255,255,0.02-0.08)
+ *   - botones traffic lights grises que se colorean en hover
+ */
+
+@define-color lumen_bg             #09090b;
+@define-color lumen_bg_elevated    rgba(255, 255, 255, 0.03);
+@define-color lumen_border         rgba(255, 255, 255, 0.07);
+@define-color lumen_border_hover   rgba(255, 255, 255, 0.14);
+@define-color lumen_text           rgba(255, 255, 255, 0.92);
+@define-color lumen_text_dim       rgba(255, 255, 255, 0.5);
+@define-color lumen_accent         #8ab4ff;
+
+* {
+  -GtkWidget-focus-padding: 0;
+  -GtkWidget-focus-line-width: 0;
+  outline: none;
+}
+
+window, dialog, .background {
+  background-color: @lumen_bg;
+  color: @lumen_text;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+headerbar, .titlebar {
+  background: rgba(14, 14, 17, 0.85);
+  border-bottom: 0.5px solid @lumen_border;
+  box-shadow: none;
+  padding: 0 6px;
+  min-height: 34px;
+}
+headerbar label, .titlebar label {
+  color: @lumen_text_dim;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+button {
+  background: @lumen_bg_elevated;
+  color: @lumen_text;
+  border: 0.5px solid @lumen_border;
+  border-radius: 8px;
+  padding: 4px 12px;
+  box-shadow: none;
+  text-shadow: none;
+  font-weight: 500;
+}
+button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: @lumen_border_hover;
+}
+button:active, button:checked {
+  background: rgba(138, 180, 255, 0.14);
+  border-color: rgba(138, 180, 255, 0.35);
+  color: #cfe0ff;
+}
+button.suggested-action {
+  background: rgba(138, 180, 255, 0.22);
+  border-color: rgba(138, 180, 255, 0.45);
+  color: #e0ecff;
+}
+
+/* Traffic lights macOS-style — grises, color en hover */
+button.titlebutton {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 3px;
+}
+button.titlebutton:hover { background: rgba(255, 255, 255, 0.45); }
+button.titlebutton.close:hover    { background: #ff5f57; }
+button.titlebutton.minimize:hover { background: #febc2e; }
+button.titlebutton.maximize:hover { background: #28c840; }
+
+entry, spinbutton, textview text {
+  background: @lumen_bg_elevated;
+  border: 0.5px solid @lumen_border;
+  border-radius: 8px;
+  color: @lumen_text;
+  padding: 6px 10px;
+}
+entry:focus, spinbutton:focus, textview text:focus {
+  border-color: rgba(138, 180, 255, 0.45);
+}
+
+scrollbar slider {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  min-width: 6px;
+  min-height: 6px;
+}
+scrollbar slider:hover { background: rgba(255, 255, 255, 0.25); }
+
+menubar, menu, .menu {
+  background: rgba(14, 14, 17, 0.95);
+  border: 0.5px solid @lumen_border;
+  border-radius: 10px;
+  padding: 4px;
+}
+menuitem {
+  color: @lumen_text;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+menuitem:hover { background: rgba(255, 255, 255, 0.06); }
+
+separator, hseparator, vseparator {
+  background: @lumen_border;
+  min-width: 1px;
+  min-height: 1px;
+}
+
+list, row {
+  background: transparent;
+  color: @lumen_text;
+}
+row:selected, list row:selected {
+  background: rgba(138, 180, 255, 0.18);
+  color: #e0ecff;
+}
+
+tooltip {
+  background: rgba(14, 14, 17, 0.95);
+  border: 0.5px solid @lumen_border;
+  color: @lumen_text;
+  border-radius: 8px;
+  padding: 6px 10px;
+}

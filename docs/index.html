@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen OS — Un sistema operativo para construir con IA</title>
+<meta name="description" content="Lumen es un Linux donde la IA no es una app: es ciudadana del entorno. Whisper, Ollama, Claude Code y MCPs pre-instalados. Onboarding de 60 segundos.">
+<meta property="og:title" content="Lumen OS">
+<meta property="og:description" content="Un sistema operativo donde la IA es ciudadana del entorno, no una app.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="assets/lumen.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="nav__brand" href="#">
+    <svg class="nav__gem" viewBox="0 0 80 96" width="22" height="26" fill="none"><path d="M40 90 L74 68 L40 56 L6 68 Z" fill="currentColor"/><path d="M6 68 L40 56 L74 68 L40 6 Z" fill="currentColor" opacity="0.55"/></svg>
+    <span>Lumen</span>
+  </a>
+  <nav class="nav__links">
+    <a href="#features">Features</a>
+    <a href="#security">Seguridad</a>
+    <a href="#download">Descargar</a>
+    <a href="https://github.com/shuryhev/lumen" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero__gem">
+      <svg viewBox="0 0 80 96" width="80" height="96" fill="none">
+        <path d="M40 90 L74 68 L40 56 L6 68 Z" fill="currentColor"/>
+        <path d="M6 68 L40 56 L74 68 L40 6 Z" fill="currentColor" opacity="0.55"/>
+      </svg>
+    </div>
+    <h1 class="hero__title">Un sistema operativo<br>donde la IA es ciudadana.</h1>
+    <p class="hero__tagline">Lumen es Linux optimizado desde la base para construir software con IA. Whisper, Ollama, Claude Code y MCPs pre-instalados. Onboarding de 60 segundos. Todo local por defecto.</p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="#download">Descargar ISO</a>
+      <a class="btn btn--ghost" href="https://github.com/shuryhev/lumen" target="_blank" rel="noopener">Ver en GitHub</a>
+    </div>
+    <p class="hero__meta">v0.1.0 Aurora · Elastic License 2.0 · Cero telemetría</p>
+  </section>
+
+  <section class="features" id="features">
+    <div class="features__head">
+      <span class="features__kicker">Los tres diferenciales</span>
+      <h2 class="features__title">Lumen no es otro entorno Claude. Es tu entorno.</h2>
+    </div>
+    <div class="features__grid">
+      <article class="feature">
+        <div class="feature__num">01</div>
+        <h3 class="feature__title">Perfil auto-configurado</h3>
+        <p class="feature__text">Eliges tu rol: Desarrollador, Estudiante, Startup, Explorador. Lumen instala los MCPs que usarás, ajusta permisos y te deja listo en 60 segundos.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__num">02</div>
+        <h3 class="feature__title">Importa tu entorno Claude</h3>
+        <p class="feature__text">¿Ya tenías Claude Code en otra máquina? Tráete proyectos, MCPs, chats y configs en un click. Con dictamen honesto: qué mantener, qué tiene riesgo, qué mejorar.</p>
+      </article>
+      <article class="feature">
+        <div class="feature__num">03</div>
+        <h3 class="feature__title">La IA actúa en el entorno</h3>
+        <p class="feature__text">Le hablas en lenguaje natural o por voz y Claude abre vistas, edita archivos, ejecuta scripts. Con un cursor visible que te muestra qué está haciendo en cada momento.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="voice">
+    <div class="voice__content">
+      <span class="features__kicker">Voz local, cero tokens</span>
+      <h2 class="voice__title">Habla con Claude como con una persona.</h2>
+      <p class="voice__text">
+        Mantén pulsado el botón flotante y habla.
+        Whisper transcribe 100% offline. Ollama con un modelo ligero responde al instante.
+        Claude real entra sólo cuando necesitas acción sobre tu código.
+      </p>
+      <ul class="voice__list">
+        <li>Whisper.cpp pre-instalado · modelo ggml-base 148 MB</li>
+        <li>Ollama con phi3:mini o llama3.2:1b — tu hardware manda</li>
+        <li>El optimizador de prompts de Lumen reduce hasta 60% de tokens antes de llegar a Claude</li>
+      </ul>
+    </div>
+    <div class="voice__visual">
+      <div class="voice__orb"></div>
+    </div>
+  </section>
+
+  <section class="security" id="security">
+    <div class="features__head">
+      <span class="features__kicker">Seguridad</span>
+      <h2 class="features__title">Tus datos son tuyos. Fin.</h2>
+    </div>
+    <div class="sec-grid">
+      <div class="sec-item"><div class="sec-item__icon">✦</div><h3>Cero telemetría</h3><p>Lumen no envía NADA al exterior sin que tú lo inicies. Sin analytics, sin error reporting automático, sin pings.</p></div>
+      <div class="sec-item"><div class="sec-item__icon">◉</div><h3>AppArmor enforce</h3><p>Sandbox a nivel kernel. Aunque un MCP se vuelva hostil, no puede leer <code>~/.ssh</code>, <code>~/.gnupg</code>, tokens, keyrings ni escapar al sistema.</p></div>
+      <div class="sec-item"><div class="sec-item__icon">✓</div><h3>Audit log visible</h3><p>Cada acción sensible se registra en <code>~/.lumen/audit.log</code>. Visible desde Settings → Seguridad. Kill switch con un click.</p></div>
+      <div class="sec-item"><div class="sec-item__icon">◆</div><h3>MCPs auditados</h3><p>Optional MCP-Scan proxy delante de todos los MCPs para detección de prompt injection en tiempo real.</p></div>
+      <div class="sec-item"><div class="sec-item__icon">⟲</div><h3>Local-first</h3><p>Whisper, Ollama, chats, audit log, configuración — todo vive en tu máquina. Ningún servidor central guarda tu código.</p></div>
+      <div class="sec-item"><div class="sec-item__icon">☁</div><h3>P2P colaboración</h3><p>Lumen Collab usa Syncthing para compartir proyectos directamente entre máquinas. Tu código nunca pasa por un intermediario.</p></div>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="features__head">
+      <span class="features__kicker">Descargar</span>
+      <h2 class="features__title">Tres formas de empezar.</h2>
+    </div>
+    <div class="downloads">
+      <a class="dl" href="https://github.com/shuryhev/lumen/releases/latest" target="_blank" rel="noopener">
+        <div class="dl__format">ISO</div>
+        <h3>Sistema completo</h3>
+        <p>Instalar Lumen como SO único. Reemplaza lo que tengas. Recomendado para máxima experiencia.</p>
+        <span class="dl__arrow">Descargar →</span>
+      </a>
+      <a class="dl" href="https://github.com/shuryhev/lumen/releases/latest" target="_blank" rel="noopener">
+        <div class="dl__format">AppImage</div>
+        <h3>Portable</h3>
+        <p>Sin instalar. Descarga, <code>chmod +x</code>, y ejecuta. Funciona sobre Ubuntu, Debian, Fedora.</p>
+        <span class="dl__arrow">Descargar →</span>
+      </a>
+      <a class="dl" href="https://github.com/shuryhev/lumen/releases/latest" target="_blank" rel="noopener">
+        <div class="dl__format">.deb</div>
+        <h3>Encima de tu SO</h3>
+        <p>Instala como app en Ubuntu/Debian existente. Sin theming del sistema ni boot splash.</p>
+        <span class="dl__arrow">Descargar →</span>
+      </a>
+    </div>
+    <p class="dl__verify">Todos firmados con GPG. Verifica la firma antes de instalar para asegurarte que viene del origen: <code>gpg --verify Lumen_X.Y.Z_amd64.deb.asc</code></p>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__brand">
+      <svg viewBox="0 0 80 96" width="16" height="20" fill="none"><path d="M40 90 L74 68 L40 56 L6 68 Z" fill="currentColor"/><path d="M6 68 L40 56 L74 68 L40 6 Z" fill="currentColor" opacity="0.55"/></svg>
+      <span>Lumen OS · v0.1.0 Aurora</span>
+    </div>
+    <nav class="footer__links">
+      <a href="https://github.com/shuryhev/lumen" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/shuryhev/lumen/issues" target="_blank" rel="noopener">Reportar bug</a>
+      <a href="https://github.com/shuryhev/lumen/blob/main/LICENSE" target="_blank" rel="noopener">Licencia</a>
+    </nav>
+  </footer>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# lumen-export — empaqueta tu entorno Claude existente para importarlo a Lumen.
+#
+# Uso:
+#   lumen-export                    # crea ./lumen-export.tar.gz
+#   lumen-export -o /media/usb/     # guarda en el directorio indicado
+#   lumen-export --dry-run          # sólo lista qué incluiría
+#
+# Lo que incluye (de ~/.claude):
+#   - projects/     (histórico de chats)
+#   - agents/       (subagents custom)
+#   - commands/     (slash commands)
+#   - settings.json, keybindings.json
+#   - config.json / ~/.claude.json (si existen)
+#
+# NO incluye:
+#   - ~/.claude/logs/*     (temporales)
+#   - Variables .env de proyectos (por seguridad — se importan manualmente)
+#   - Shell history / cache
+
+set -e
+
+DEST="."
+DRY_RUN=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o|--output) DEST="$2"; shift 2 ;;
+    --dry-run)   DRY_RUN=1; shift ;;
+    -h|--help)   grep '^#' "$0" | sed 's/^# \?//'; exit 0 ;;
+    *) echo "opción desconocida: $1" >&2; exit 2 ;;
+  esac
+done
+
+CLAUDE_DIR="$HOME/.claude"
+LEGACY_CONFIG="$HOME/.claude.json"
+
+if [[ ! -d "$CLAUDE_DIR" ]]; then
+  echo "✗ No encontré $CLAUDE_DIR — ¿tienes Claude Code instalado?" >&2
+  exit 1
+fi
+
+STAGING=$(mktemp -d)
+trap "rm -rf '$STAGING'" EXIT
+
+mkdir -p "$STAGING/.claude"
+
+# Copia lo útil, excluyendo basura conocida
+rsync -a --quiet \
+  --exclude="logs/" \
+  --exclude="*.log" \
+  --exclude="tmp/" \
+  --exclude=".cache/" \
+  "$CLAUDE_DIR/" "$STAGING/.claude/" 2>/dev/null || {
+    # fallback si rsync no está: cp -r
+    cp -r "$CLAUDE_DIR/." "$STAGING/.claude/"
+    rm -rf "$STAGING/.claude/logs" "$STAGING/.claude/tmp" "$STAGING/.claude/.cache" 2>/dev/null || true
+    find "$STAGING/.claude" -name "*.log" -delete 2>/dev/null || true
+  }
+
+# Config legacy en home root
+if [[ -f "$LEGACY_CONFIG" ]]; then
+  cp "$LEGACY_CONFIG" "$STAGING/.claude.json"
+fi
+
+# Metadatos del export
+cat > "$STAGING/lumen-export-info.json" <<EOF
+{
+  "exportedAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "exportedFrom": "$(hostname)",
+  "exportedBy": "$(whoami)",
+  "claudeDir": "$CLAUDE_DIR",
+  "lumenExportVersion": "1"
+}
+EOF
+
+# Resumen
+PROJECTS=$(find "$STAGING/.claude/projects" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
+AGENTS=$(find "$STAGING/.claude/agents" -name "*.md" 2>/dev/null | wc -l)
+CMDS=$(find "$STAGING/.claude/commands" -name "*.md" 2>/dev/null | wc -l)
+TOTAL_BYTES=$(du -sb "$STAGING" 2>/dev/null | cut -f1)
+
+echo "Contenido del export:"
+echo "  · $PROJECTS proyecto(s)"
+echo "  · $AGENTS subagent(s)"
+echo "  · $CMDS slash command(s)"
+[[ -f "$STAGING/.claude/settings.json" ]]   && echo "  · settings.json"
+[[ -f "$STAGING/.claude/keybindings.json" ]] && echo "  · keybindings.json"
+[[ -f "$STAGING/.claude.json" ]]             && echo "  · config legacy (~/.claude.json)"
+echo "  · $(numfmt --to=iec-i --suffix=B $TOTAL_BYTES 2>/dev/null || echo ${TOTAL_BYTES}B) antes de comprimir"
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo
+  echo "(--dry-run: no se ha generado archivo)"
+  exit 0
+fi
+
+mkdir -p "$DEST"
+OUT="$(cd "$DEST" && pwd)/lumen-export.tar.gz"
+
+tar -czf "$OUT" -C "$STAGING" . 2>/dev/null
+
+FINAL_SIZE=$(stat -c%s "$OUT" 2>/dev/null || stat -f%z "$OUT" 2>/dev/null)
+
+echo
+echo "✓ Export listo: $OUT"
+echo "  ($(numfmt --to=iec-i --suffix=B $FINAL_SIZE 2>/dev/null || echo ${FINAL_SIZE}B) comprimido)"
+echo
+echo "Pasos siguientes:"
+echo "  1. Copia el archivo a tu Lumen (pendrive, Drive, rsync…)"
+echo "  2. En Lumen: Settings → Importar → pega la ruta del .tar.gz"
+echo "  3. Lumen lo descomprime y analiza automáticamente"

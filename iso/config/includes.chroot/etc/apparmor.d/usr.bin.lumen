@@ -1,0 +1,138 @@
+# AppArmor profile para Lumen OS.
+#
+# Restringe qué puede leer/escribir/ejecutar el proceso `lumen`. Aunque un
+# MCP malicioso o un prompt injection consiga ejecutar código arbitrario
+# DENTRO de Lumen, no podrá salirse de este sandbox.
+#
+# Compilar e instalar:
+#   sudo apparmor_parser -r /etc/apparmor.d/usr.bin.lumen
+#
+# Estado del profile (enforce). Cambiar a `complain` durante desarrollo
+# para ver qué se bloquea sin romper.
+
+#include <tunables/global>
+
+profile lumen /usr/bin/lumen flags=(enforce) {
+  #include <abstractions/base>
+  #include <abstractions/dbus-session>
+  #include <abstractions/fonts>
+  #include <abstractions/gnome>
+  #include <abstractions/user-tmp>
+  #include <abstractions/dconf>
+  #include <abstractions/X>
+  #include <abstractions/wayland>
+
+  # Binarios necesarios
+  /usr/bin/lumen        mr,
+  /usr/bin/claude       rix,   # puede ejecutar Claude Code (subprocess)
+  /usr/bin/bwrap        rix,   # para el sandbox del claude subprocess
+  /usr/bin/gnome-screenshot rix,
+  /usr/bin/arecord      rix,
+  /usr/bin/whisper-cli  rix,
+  /usr/bin/ollama       rix,
+  /usr/bin/syncthing    rix,
+  /usr/bin/xdg-open     rix,
+  /usr/bin/nodejs       rix,
+  /usr/bin/npx          rix,
+  /usr/bin/python3      rix,
+  /usr/bin/bash         rix,   # shell para scripts
+
+  # Libs del sistema
+  /usr/lib/**           mr,
+  /lib/**               mr,
+  /etc/ld.so.cache      r,
+
+  # Fuentes, themes, assets de Lumen
+  /usr/share/fonts/**         r,
+  /usr/share/themes/**        r,
+  /usr/share/icons/**         r,
+  /usr/share/backgrounds/**   r,
+  /usr/share/lumen/**         r,
+  /usr/share/applications/**  r,
+  /usr/share/mime/**          r,
+
+  # Proc/sys read-only para información del sistema
+  /proc/*/status                r,
+  /proc/*/stat                  r,
+  /proc/*/cmdline               r,
+  /proc/cpuinfo                 r,
+  /proc/meminfo                 r,
+  /proc/loadavg                 r,
+  /proc/uptime                  r,
+  /proc/version                 r,
+  /sys/devices/**               r,
+  /sys/class/net/**             r,
+
+  # HOME del user — sólo proyectos y config de Lumen.
+  # NO puede leer ~/.ssh, ~/.gnupg, ~/.aws, ~/.kube — bloqueado abajo.
+  owner @{HOME}/                          r,
+  owner @{HOME}/.lumen/                   rwk,
+  owner @{HOME}/.lumen/**                 rwk,
+  owner @{HOME}/.config/                  r,
+  owner @{HOME}/.config/lumen/            rwk,
+  owner @{HOME}/.config/lumen/**          rwk,
+  owner @{HOME}/.local/share/lumen/       rwk,
+  owner @{HOME}/.local/share/lumen/**     rwk,
+  owner @{HOME}/.claude/                  r,
+  owner @{HOME}/.claude/**                r,
+  owner @{HOME}/.claude.json              rw,
+  owner @{HOME}/Proyectos/                rwk,
+  owner @{HOME}/Proyectos/**              rwk,
+  owner @{HOME}/proyectos/                rwk,
+  owner @{HOME}/proyectos/**              rwk,
+  owner @{HOME}/projects/                 rwk,
+  owner @{HOME}/projects/**               rwk,
+  owner @{HOME}/code/                     rwk,
+  owner @{HOME}/code/**                   rwk,
+  owner @{HOME}/Documentos/               rwk,
+  owner @{HOME}/Documentos/**             rwk,
+  owner @{HOME}/Descargas/                rwk,
+  owner @{HOME}/Descargas/**              rwk,
+  owner @{HOME}/Downloads/                rwk,
+  owner @{HOME}/Downloads/**              rwk,
+
+  # DENY explícito de paths sensibles — AppArmor enforce gana incluso
+  # si alguien los pide vía ruta resuelta.
+  deny @{HOME}/.ssh/**            rwklmx,
+  deny @{HOME}/.gnupg/**          rwklmx,
+  deny @{HOME}/.aws/**            rwklmx,
+  deny @{HOME}/.config/gh/**      rwklmx,
+  deny @{HOME}/.config/gcloud/**  rwklmx,
+  deny @{HOME}/.docker/**         rwklmx,
+  deny @{HOME}/.kube/**           rwklmx,
+  deny @{HOME}/.mozilla/**        rwklmx,
+  deny @{HOME}/.thunderbird/**    rwklmx,
+  deny @{HOME}/.netrc             rwklmx,
+  deny @{HOME}/.pgpass            rwklmx,
+  deny @{HOME}/.npmrc             rwklmx,
+  deny @{HOME}/.pypirc            rwklmx,
+  deny @{HOME}/.local/share/keyrings/** rwklmx,
+  deny @{HOME}/.password-store/** rwklmx,
+  deny /etc/shadow                rwklmx,
+  deny /etc/sudoers               rwklmx,
+  deny /etc/sudoers.d/**          rwklmx,
+  deny /root/**                   rwklmx,
+  deny /home/*/.ssh/**            rwklmx,
+  deny /home/*/.gnupg/**          rwklmx,
+
+  # Red — outbound permitido (necesario para Claude API, MCPs, updates)
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network unix stream,
+  network netlink raw,
+
+  # Unix sockets propios y del sistema
+  /run/user/*/                    r,
+  /run/user/*/**                  rw,
+  /var/lib/dbus/machine-id        r,
+
+  # /tmp para screenshots, recordings, unpacking de tar.gz de importer
+  /tmp/                           rw,
+  /tmp/**                         rwk,
+
+  # Permisos especiales
+  signal (send) peer=lumen,
+  signal (receive) peer=unconfined,
+  ptrace (read) peer=lumen,
+}

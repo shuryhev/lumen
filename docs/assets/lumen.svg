@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lumen gem — tall pavilion, punta abajo. Coherente con src-web/src/ui/Logo.js -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 96" width="128" height="128" fill="none">
+  <!-- Corona: cara frontal brillante (pavilion abajo) -->
+  <path d="M40 90 L74 68 L40 56 L6 68 Z" fill="currentColor"/>
+  <!-- Pabellón: caras traseras semitransparentes -->
+  <path d="M6 68 L40 56 L74 68 L40 6 Z" fill="currentColor" opacity="0.55"/>
+</svg>

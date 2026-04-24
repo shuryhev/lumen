@@ -1,0 +1,90 @@
+# Paquetes que Lumen OS incluye en la live ISO.
+# Filosofía: lo MÍNIMO para que Lumen arranque y el usuario pueda trabajar.
+# No incluimos office suite, mail, browser, ni apps GNOME tradicionales.
+
+# ─── Base del sistema ───────────────
+linux-image-generic
+systemd-sysv
+network-manager
+plymouth
+plymouth-theme-spinner
+
+# ─── Display stack ─────────────────
+xorg
+wayland-protocols
+xwayland
+
+# ─── Compositor ligero ─────────────
+# Usamos GNOME mínimo por compatibilidad + familiaridad, pero sin apps extra.
+gnome-shell
+gnome-session
+gnome-settings-daemon
+gnome-control-center
+gdm3
+gnome-themes-extra
+adwaita-icon-theme
+
+# ─── Runtime de Lumen ──────────────
+# Tauri 2 con WebKit2GTK 4.1
+libwebkit2gtk-4.1-0
+libgtk-3-0
+libayatana-appindicator3-1
+librsvg2-common
+
+# ─── Audio ─────────────────────────
+pipewire
+pipewire-pulse
+wireplumber
+
+# ─── Utilidades imprescindibles ────
+curl
+wget
+git
+ca-certificates
+sudo
+openssh-client
+nano
+less
+file-roller
+gnome-terminal
+xdg-utils
+gnome-screenshot
+
+# ─── Dev básicos (para Claude Code) ────
+nodejs
+npm
+python3
+python3-pip
+build-essential
+
+# Claude Code CLI se instala vía hook después (desde claude.com/install.sh)
+# para tener la versión más reciente.
+
+# ─── Compositor y theming ──────────
+picom
+plymouth-themes
+
+# ─── Voz local ─────────────────────
+# Ollama y whisper.cpp se instalan vía hook (binaries + modelos)
+alsa-utils
+pipewire-audio-client-libraries
+
+# ─── Lumen Collab (P2P) ────────────
+syncthing
+
+# ─── Installer gráfico ─────────────
+calamares
+calamares-settings-ubuntu-common
+qml-module-qtquick-window2
+qml-module-qtquick2
+qml-module-qtquick-controls2
+
+# ─── Fuentes ───────────────────────
+fonts-inter-variable
+fonts-firacode
+fonts-jetbrains-mono
+
+# ─── Seguridad: sandboxing ─────────
+apparmor
+apparmor-utils
+bubblewrap

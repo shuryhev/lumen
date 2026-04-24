@@ -1,0 +1,20 @@
+{
+  "projects": true,
+  "chat": true,
+  "envManager": true,
+  "contextSelector": true,
+  "voiceInput": false,
+  "promptOptimizer": true,
+  "activityLog": true,
+  "commandPalette": true,
+  "tokenMonitor": true,
+  "agents": true,
+  "mcps": true,
+  "notes": true,
+  "backups": true,
+  "resources": true,
+  "services": true,
+  "screenshots": true,
+  "git": false,
+  "marketplace": false
+}

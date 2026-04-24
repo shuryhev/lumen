@@ -1,0 +1,34 @@
+---
+componentName:  lumen
+
+welcomeStyleCalamares: true
+welcomeExpandingLogo:  true
+
+windowExpanding:    normal
+windowSize:         820px,520px
+windowPlacement:    center
+
+strings:
+    productName:         Lumen OS
+    shortProductName:    Lumen
+    version:             0.1.0
+    shortVersion:        0.1
+    versionedName:       Lumen OS 0.1.0 "Aurora"
+    shortVersionedName:  Lumen 0.1
+    bootloaderEntryName: Lumen
+    productUrl:          https://lumen.os/
+    supportUrl:          https://lumen.os/help
+    releaseNotesUrl:     https://lumen.os/releases
+
+images:
+    productLogo:         logo.png
+    productIcon:         logo.png
+    productWelcome:      welcome.png
+
+slideshow:               "show.qml"
+
+style:
+    sidebarBackground:    "#09090B"
+    sidebarText:          "#F5F5F7"
+    sidebarTextSelect:    "#8AB4FF"
+    sidebarTextHighlight: "#8AB4FF"

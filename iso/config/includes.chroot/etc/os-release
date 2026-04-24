@@ -1,0 +1,12 @@
+NAME="Lumen OS"
+VERSION="0.1.0 (Aurora)"
+ID=lumen
+ID_LIKE=ubuntu
+PRETTY_NAME="Lumen OS 0.1.0"
+VERSION_ID="0.1.0"
+VERSION_CODENAME=aurora
+HOME_URL="https://lumen.os/"
+SUPPORT_URL="https://lumen.os/help"
+BUG_REPORT_URL="https://lumen.os/report"
+LOGO=lumen
+UBUNTU_CODENAME=noble

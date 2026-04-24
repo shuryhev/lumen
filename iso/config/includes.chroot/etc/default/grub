@@ -1,0 +1,14 @@
+# GRUB config — Lumen OS
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=3
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_DISTRIBUTOR="Lumen"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=0 rd.udev.log_level=0 vt.global_cursor_default=0"
+GRUB_CMDLINE_LINUX=""
+GRUB_TERMINAL="gfxterm"
+GRUB_GFXMODE=auto
+GRUB_GFXPAYLOAD_LINUX=keep
+GRUB_THEME="/boot/grub/themes/lumen/theme.txt"
+GRUB_BACKGROUND=""
+GRUB_DISABLE_OS_PROBER=true
+GRUB_DISABLE_RECOVERY=false

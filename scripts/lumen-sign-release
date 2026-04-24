@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Firma los bundles de release con GPG y genera checksums SHA256.
+# Los usuarios verifican las firmas antes de instalar/actualizar con:
+#   gpg --verify Lumen_X.Y.Z_amd64.deb.asc Lumen_X.Y.Z_amd64.deb
+#
+# Requisitos:
+#   - Clave GPG generada y en el keyring del usuario que corre este script
+#   - export LUMEN_SIGNING_KEY="<key-id-o-email>"
+#
+# Uso:
+#   cargo tauri build
+#   ./scripts/lumen-sign-release
+
+set -e
+
+RELEASE_DIR="$(cd "$(dirname "$0")/.." && pwd)/src-tauri/target/release/bundle"
+KEY="${LUMEN_SIGNING_KEY:-}"
+
+if [[ -z "$KEY" ]]; then
+  echo "✗ LUMEN_SIGNING_KEY no seteada. Exporta la key ID o el email de tu clave GPG:" >&2
+  echo "  export LUMEN_SIGNING_KEY=\"tu-email@example.com\"" >&2
+  exit 1
+fi
+
+if ! gpg --list-secret-keys "$KEY" &>/dev/null; then
+  echo "✗ No encuentro clave privada para '$KEY' en el keyring." >&2
+  echo "  Genera una con: gpg --full-generate-key" >&2
+  exit 1
+fi
+
+cd "$RELEASE_DIR"
+count=0
+for artifact in deb/*.deb appimage/*.AppImage; do
+  [[ -f "$artifact" ]] || continue
+  echo "→ Firmando $artifact"
+  gpg --local-user "$KEY" --output "${artifact}.asc" --detach-sign --armor "$artifact"
+  sha256sum "$artifact" > "${artifact}.sha256"
+  count=$((count + 1))
+done
+
+if [[ $count -eq 0 ]]; then
+  echo "✗ No encontré artefactos en $RELEASE_DIR/{deb,appimage}. Corre 'cargo tauri build' primero." >&2
+  exit 1
+fi
+
+echo
+echo "✓ $count artefacto(s) firmado(s) con $KEY"
+echo
+echo "Publicación manual en GitHub Releases:"
+echo "  1. Crea una release en github.com/<user>/<repo>/releases/new"
+echo "  2. Sube TODOS los archivos (.deb, .AppImage, .asc, .sha256)"
+echo "  3. En el body del release, pega la salida de:"
+echo "       gpg --list-keys $KEY"
+echo "     para que los usuarios puedan verificar tu identidad."

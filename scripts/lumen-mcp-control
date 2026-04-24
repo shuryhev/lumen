@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""MCP server 'lumen-control' — expone el AI Bridge como herramientas que
+Claude Code puede llamar desde el chat integrado de Lumen.
+
+Protocolo: MCP sobre stdio (JSON-RPC 2.0 line-delimited).
+Backend: reenvía cada tool call al socket ~/.lumen/ai.sock del AI Bridge.
+
+Para que Claude Code use estas herramientas, añade al ~/.claude.json del usuario:
+  { "mcpServers": { "lumen-control": { "command": "lumen-mcp-control" } } }
+
+Claude llamará tools como `lumen_navigate`, `lumen_click`, etc. y Lumen
+ejecutará la acción en la UI en tiempo real (con el AI Cursor visible).
+"""
+import json
+import os
+import socket
+import sys
+import uuid
+
+SOCK = os.path.expanduser("~/.lumen/ai.sock")
+PROTOCOL_VERSION = "2024-11-05"
+
+# Definición de herramientas expuestas a Claude Code
+TOOLS = [
+    {
+        "name": "lumen_navigate",
+        "description": "Abre una vista principal de Lumen (dashboard, projects, files, chat, activity, environment, settings, agents, mcps, notes, import).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"view": {"type": "string", "description": "Nombre de la vista"}},
+            "required": ["view"],
+        },
+    },
+    {
+        "name": "lumen_click",
+        "description": "Hace click en un elemento de la UI de Lumen por selector CSS. El AI Cursor se mueve visualmente al elemento antes de clicar.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"selector": {"type": "string"}},
+            "required": ["selector"],
+        },
+    },
+    {
+        "name": "lumen_type",
+        "description": "Escribe texto en un input/textarea de Lumen por selector CSS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "selector": {"type": "string"},
+                "text": {"type": "string"},
+            },
+            "required": ["selector", "text"],
+        },
+    },
+    {
+        "name": "lumen_key",
+        "description": "Envía una combinación de teclas al elemento activo de Lumen. Ejemplos: 'enter', 'ctrl+k', 'escape'.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"combo": {"type": "string"}},
+            "required": ["combo"],
+        },
+    },
+    {
+        "name": "lumen_state",
+        "description": "Devuelve el estado actual de Lumen: ventanas abiertas, proyecto activo, localStorage, url y título. Útil para saber qué está viendo el usuario.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "lumen_dom_query",
+        "description": "Lee contenido de un elemento de la UI (texto, HTML, rect, value, visibilidad) por selector CSS.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"selector": {"type": "string"}},
+            "required": ["selector"],
+        },
+    },
+    {
+        "name": "lumen_screenshot",
+        "description": "Captura la ventana de Lumen a un archivo PNG. Útil para ver lo que está pasando visualmente tras una acción.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"path": {"type": "string", "description": "Ruta destino (default /tmp/lumen-ai.png)"}},
+        },
+    },
+    {
+        "name": "lumen_eval",
+        "description": "Ejecuta código JavaScript arbitrario en el webview de Lumen y devuelve el resultado. Escape hatch — usar solo cuando las otras tools no bastan. El script DEBE terminar con 'return X;'.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"script": {"type": "string"}},
+            "required": ["script"],
+        },
+    },
+]
+
+# ─── Bridge client ──────────────────────────────────
+
+def bridge_call(method, params=None, timeout=20.0):
+    """Envía JSON-RPC al AI Bridge y devuelve el resultado."""
+    if not os.path.exists(SOCK):
+        raise RuntimeError(
+            f"AI Bridge no corriendo (socket {SOCK} no existe). "
+            "Verifica que Lumen arrancó con LUMEN_AI_BRIDGE=1."
+        )
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(timeout)
+    s.connect(SOCK)
+    req = {"id": str(uuid.uuid4()), "method": method, "params": params or {}}
+    s.sendall((json.dumps(req) + "\n").encode())
+    buf = b""
+    while b"\n" not in buf:
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        buf += chunk
+    s.close()
+    line = buf.split(b"\n", 1)[0].decode()
+    resp = json.loads(line)
+    if resp.get("error"):
+        raise RuntimeError(resp["error"])
+    return resp.get("result")
+
+# Mapeo de tool MCP → método del AI Bridge
+TOOL_TO_BRIDGE = {
+    "lumen_navigate":   ("navigate", ["view"]),
+    "lumen_click":      ("click", ["selector"]),
+    "lumen_type":       ("type", ["selector", "text"]),
+    "lumen_key":        ("key", ["combo"]),
+    "lumen_state":      ("state", []),
+    "lumen_dom_query":  ("dom_query", ["selector"]),
+    "lumen_screenshot": ("screenshot", ["path"]),
+    "lumen_eval":       ("eval_sync", ["script"]),
+}
+
+def call_tool(tool_name, args):
+    mapping = TOOL_TO_BRIDGE.get(tool_name)
+    if not mapping:
+        return {"error": f"unknown tool: {tool_name}"}
+    method, keys = mapping
+    params = {k: args[k] for k in keys if k in args}
+    try:
+        result = bridge_call(method, params)
+        # MCP requiere content array con text/image
+        return {
+            "content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False) if not isinstance(result, str) else result}]
+        }
+    except Exception as e:
+        return {
+            "content": [{"type": "text", "text": f"Error: {e}"}],
+            "isError": True,
+        }
+
+# ─── MCP stdio loop ─────────────────────────────────
+
+def send(msg):
+    sys.stdout.write(json.dumps(msg) + "\n")
+    sys.stdout.flush()
+
+def reply(req_id, result=None, error=None):
+    msg = {"jsonrpc": "2.0", "id": req_id}
+    if error is not None:
+        msg["error"] = error
+    else:
+        msg["result"] = result
+    send(msg)
+
+def handle(req):
+    method = req.get("method")
+    req_id = req.get("id")
+    params = req.get("params") or {}
+
+    if method == "initialize":
+        reply(req_id, {
+            "protocolVersion": PROTOCOL_VERSION,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "lumen-control", "version": "0.1.0"},
+        })
+    elif method == "notifications/initialized":
+        pass  # no reply needed
+    elif method == "tools/list":
+        reply(req_id, {"tools": TOOLS})
+    elif method == "tools/call":
+        name = params.get("name")
+        args = params.get("arguments") or {}
+        result = call_tool(name, args)
+        reply(req_id, result)
+    elif method == "ping":
+        reply(req_id, {})
+    else:
+        if req_id is not None:
+            reply(req_id, error={"code": -32601, "message": f"method not found: {method}"})
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError as e:
+            continue
+        try:
+            handle(req)
+        except Exception as e:
+            if "id" in req:
+                reply(req["id"], error={"code": -32603, "message": str(e)})
+
+if __name__ == "__main__":
+    main()

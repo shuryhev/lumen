@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""CLI helper para el AI Bridge de Lumen.
+
+Uso:
+  lumen-ai ping
+  lumen-ai screenshot [/tmp/foo.png]
+  lumen-ai click '.btn-primary'
+  lumen-ai type '#imp-source' '/media/usb/.claude'
+  lumen-ai key 'ctrl+k'
+  lumen-ai navigate projects
+  lumen-ai dom '.import-banner__title'
+  lumen-ai state
+  lumen-ai eval 'document.title'
+  lumen-ai raw '{"method":"ping","params":{}}'
+
+Lumen debe correr con LUMEN_AI_BRIDGE=1 para que el socket exista.
+"""
+import json
+import os
+import socket
+import sys
+import uuid
+
+SOCK = os.path.expanduser("~/.lumen/ai.sock")
+
+
+def send(method, params=None, timeout=20.0):
+    if not os.path.exists(SOCK):
+        print(f"socket no existe: {SOCK}", file=sys.stderr)
+        print("¿Lumen corriendo con LUMEN_AI_BRIDGE=1?", file=sys.stderr)
+        sys.exit(2)
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(timeout)
+    s.connect(SOCK)
+    req = {"id": str(uuid.uuid4()), "method": method, "params": params or {}}
+    s.sendall((json.dumps(req) + "\n").encode())
+    # Lee una línea completa
+    buf = b""
+    while True:
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        buf += chunk
+        if b"\n" in buf:
+            break
+    s.close()
+    line = buf.split(b"\n", 1)[0].decode()
+    return json.loads(line)
+
+
+def dump(resp):
+    if resp.get("error"):
+        print(f"ERROR: {resp['error']}", file=sys.stderr)
+        sys.exit(1)
+    r = resp.get("result")
+    if isinstance(r, (dict, list)):
+        print(json.dumps(r, indent=2, ensure_ascii=False))
+    elif r is None:
+        print("ok")
+    else:
+        print(r)
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(0)
+
+    cmd = sys.argv[1]
+    args = sys.argv[2:]
+
+    if cmd == "ping":
+        dump(send("ping"))
+    elif cmd == "screenshot":
+        path = args[0] if args else "/tmp/lumen-ai.png"
+        dump(send("screenshot", {"path": path}))
+    elif cmd == "click":
+        if not args: sys.exit("usage: lumen-ai click <selector>")
+        dump(send("click", {"selector": args[0]}))
+    elif cmd == "type":
+        if len(args) < 2: sys.exit("usage: lumen-ai type <selector> <text>")
+        dump(send("type", {"selector": args[0], "text": args[1]}))
+    elif cmd == "key":
+        if not args: sys.exit("usage: lumen-ai key <combo>")
+        dump(send("key", {"combo": args[0]}))
+    elif cmd == "dom":
+        if not args: sys.exit("usage: lumen-ai dom <selector>")
+        dump(send("dom_query", {"selector": args[0]}))
+    elif cmd == "dom_all":
+        if not args: sys.exit("usage: lumen-ai dom_all <selector>")
+        dump(send("dom_query_all", {"selector": args[0]}))
+    elif cmd == "navigate":
+        if not args: sys.exit("usage: lumen-ai navigate <view>")
+        dump(send("navigate", {"view": args[0]}))
+    elif cmd == "state":
+        dump(send("state"))
+    elif cmd == "eval":
+        if not args: sys.exit("usage: lumen-ai eval <js>")
+        dump(send("eval_sync", {"script": args[0]}))
+    elif cmd == "eval_fire":
+        if not args: sys.exit("usage: lumen-ai eval_fire <js>")
+        dump(send("eval", {"script": args[0]}))
+    elif cmd == "raw":
+        if not args: sys.exit("usage: lumen-ai raw '<json>'")
+        req = json.loads(args[0])
+        dump(send(req["method"], req.get("params", {})))
+    else:
+        print(f"comando desconocido: {cmd}", file=sys.stderr)
+        print(__doc__)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

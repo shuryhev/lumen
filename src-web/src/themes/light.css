@@ -1,0 +1,16 @@
+[data-theme="light"] {
+  --bg:        #FAFAFA;
+  --surface:   #FFFFFF;
+  --surface-2: #F5F5F7;
+  --surface-3: rgba(0, 0, 0, 0.03);
+  --surface-hover: rgba(0, 0, 0, 0.05);
+  --hairline:  rgba(0, 0, 0, 0.05);
+  --border:    rgba(0, 0, 0, 0.06);
+  --border-2:  rgba(0, 0, 0, 0.10);
+  --border-strong: rgba(0, 0, 0, 0.18);
+  --text:      rgba(0, 0, 0, 0.90);
+  --text-muted: rgba(0, 0, 0, 0.45);
+  --text-faint: rgba(0, 0, 0, 0.22);
+  --text-dim:   rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}

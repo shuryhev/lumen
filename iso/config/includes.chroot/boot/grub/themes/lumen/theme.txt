@@ -1,0 +1,31 @@
+# Lumen GRUB theme — minimalista, coherente con la estética del SO.
+desktop-image: "background.png"
+desktop-color: "#09090B"
+title-text: ""
+message-color: "#8AB4FF"
+message-bg-color: "#09090B"
+
+terminal-box: "term_*.png"
+terminal-font: "Fira Mono Regular 12"
+
++ boot_menu {
+  left = 20%
+  top = 30%
+  width = 60%
+  height = 50%
+  item_font = "Inter Regular 14"
+  item_color = "#F5F5F7"
+  selected_item_color = "#8AB4FF"
+  item_height = 32
+  item_padding = 6
+  item_spacing = 2
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ hbox {
+  top = 88%
+  left = 10%
+  width = 80%
+  + label { text = "↑↓ para seleccionar · Enter para arrancar · e para editar" color = "#8A8A95" font = "Inter Regular 11" }
+}

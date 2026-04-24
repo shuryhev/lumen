@@ -1,0 +1,19 @@
+{
+  "sidebar": {
+    "enabled": true,
+    "width": 248,
+    "collapsible": true
+  },
+  "topbar": {
+    "enabled": true,
+    "height": 56
+  },
+  "chatPanel": {
+    "enabled": true,
+    "position": "right",
+    "width": 400,
+    "collapsible": true,
+    "defaultOpen": true
+  },
+  "defaultView": "dashboard"
+}

@@ -1,0 +1,44 @@
+# Build artifacts
+src-tauri/target/
+src-tauri/gen/schemas/
+iso/build/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Secrets & local dev
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+*.log.*
+/tmp/*
+
+# Audit logs generados durante desarrollo local
+.lumen/
+audit.log*
+
+# Wheel / Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Rust
+**/*.rs.bk
+Cargo.lock.bak
+
+# Misc
+.direnv/

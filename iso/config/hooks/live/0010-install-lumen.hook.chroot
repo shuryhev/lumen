@@ -1,0 +1,167 @@
+#!/bin/bash
+# Instala el .deb de Lumen + Claude Code CLI dentro del chroot durante el build.
+# Se ejecuta en el entorno chroot por live-build.
+set -e
+
+echo "[lumen-hook] Instalando lumen.deb"
+apt-get install -y --no-install-recommends /opt/lumen/lumen.deb
+rm -f /opt/lumen/lumen.deb
+rmdir /opt/lumen 2>/dev/null || true
+
+echo "[lumen-hook] Creando usuario 'lumen' con shell bash"
+if ! id lumen &>/dev/null; then
+  adduser --disabled-password --gecos "Lumen User" --shell /bin/bash lumen
+  usermod -aG sudo,audio,video,plugdev,netdev lumen
+  # Contraseña por defecto 'lumen' — el usuario la cambia al primer login
+  echo "lumen:lumen" | chpasswd
+fi
+
+echo "[lumen-hook] Autologin del usuario 'lumen' en GDM"
+mkdir -p /etc/gdm3
+cat > /etc/gdm3/custom.conf <<EOF
+[daemon]
+AutomaticLoginEnable=true
+AutomaticLogin=lumen
+WaylandEnable=false
+EOF
+
+echo "[lumen-hook] Sesión de escritorio 'Lumen' (arranque directo a la app)"
+mkdir -p /usr/share/xsessions
+cat > /usr/share/xsessions/lumen.desktop <<EOF
+[Desktop Entry]
+Name=Lumen
+Comment=Entorno Lumen OS
+Exec=/usr/bin/lumen-session
+Type=Application
+DesktopNames=Lumen
+EOF
+
+cat > /usr/bin/lumen-session <<'EOF'
+#!/bin/bash
+# Sesión de Lumen: arranca compositor mínimo + Lumen en modo fullscreen.
+# Si Lumen crashea, se relanza. Cierre de Lumen = logout.
+export XDG_CURRENT_DESKTOP=Lumen
+export GDK_BACKEND=x11
+mkdir -p ~/.lumen
+# Config X mínima sin panel/nautilus/etc.
+exec openbox-session &
+OB_PID=$!
+sleep 1
+while true; do
+  /usr/bin/lumen || sleep 2
+done
+EOF
+chmod +x /usr/bin/lumen-session
+
+echo "[lumen-hook] Instalando openbox como compositor ligero"
+apt-get install -y --no-install-recommends openbox
+
+echo "[lumen-hook] Instalando Claude Code CLI"
+curl -fsSL https://claude.com/install.sh | sh -s -- --yes || \
+  echo "WARN: no se pudo instalar claude code durante el build — el usuario lo hará en primer arranque"
+
+echo "[lumen-hook] Voz local: Ollama + modelo ligero"
+curl -fsSL https://ollama.com/install.sh | sh || echo "WARN: ollama install failed"
+# Pull del modelo ligero al primer arranque (systemd user service) para no
+# bloatear la ISO con 1GB extra. El usuario verá "descargando modelo de voz".
+
+echo "[lumen-hook] Whisper local (whisper.cpp)"
+# En la ISO definitiva incluimos el binario precompilado en /opt/lumen/bin/
+# y el modelo ggml-base.bin en /usr/share/lumen/models/
+mkdir -p /opt/lumen/bin /usr/share/lumen/models
+# Los binarios y modelos se copian desde includes.chroot/ (añadir ahí durante build)
+
+echo "[lumen-hook] Aplicando theming del sistema"
+# GSettings por defecto para nuevos usuarios vía dconf schema
+mkdir -p /etc/dconf/db/local.d /etc/dconf/profile
+cat > /etc/dconf/profile/user <<'EOF'
+user-db:user
+system-db:local
+EOF
+cat > /etc/dconf/db/local.d/00-lumen <<'EOF'
+[org/gnome/desktop/interface]
+gtk-theme='Lumen'
+icon-theme='Lumen'
+cursor-theme='Adwaita'
+font-name='Inter 11'
+document-font-name='Inter 11'
+monospace-font-name='JetBrains Mono 10'
+color-scheme='prefer-dark'
+
+[org/gnome/desktop/wm/preferences]
+theme='Lumen'
+button-layout='close,minimize,maximize:'
+titlebar-font='Inter 11'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/lumen-default.png'
+picture-uri-dark='file:///usr/share/backgrounds/lumen-default.png'
+primary-color='#09090b'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/lumen-default.png'
+EOF
+dconf update || echo "WARN: dconf update failed (aplicará al primer arranque)"
+
+# Plymouth: fija nuestro tema como default
+if command -v plymouth-set-default-theme &>/dev/null; then
+  plymouth-set-default-theme -R lumen 2>/dev/null || \
+    echo "WARN: plymouth-set-default-theme falló (el tema se aplicará tras update-initramfs)"
+fi
+
+# Picom autostart para la sesión de openbox
+mkdir -p /etc/xdg/autostart
+cat > /etc/xdg/autostart/picom.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Picom
+Comment=Compositor para sombras y blur de Lumen
+Exec=picom --config /etc/xdg/picom/picom.conf
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=Lumen;
+EOF
+
+echo "[lumen-hook] Cargando AppArmor profile de Lumen"
+chmod +x /usr/bin/claude-sandboxed 2>/dev/null || true
+if command -v apparmor_parser &>/dev/null; then
+  apparmor_parser -r /etc/apparmor.d/usr.bin.lumen 2>/dev/null || \
+    echo "WARN: apparmor_parser falló en chroot (aplicará al primer arranque)"
+fi
+
+echo "[lumen-hook] Aplicando tema GRUB de Lumen"
+if command -v update-grub &>/dev/null; then
+  update-grub || echo "WARN: update-grub falló (aplicará en primer arranque)"
+fi
+
+echo "[lumen-hook] Icono del Installer Lumen en el escritorio live"
+mkdir -p /usr/share/applications
+cat > /usr/share/applications/lumen-installer.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Instalar Lumen OS
+Comment=Instala Lumen OS en este equipo
+Icon=lumen
+Exec=sudo -E calamares
+Terminal=false
+Categories=System;Settings;
+EOF
+
+echo "[lumen-hook] Registrando lumen-control MCP en el skel para nuevos usuarios"
+mkdir -p /etc/skel
+cat > /etc/skel/.claude.json <<'EOF'
+{
+  "mcpServers": {
+    "lumen-control": {
+      "command": "lumen-mcp-control",
+      "description": "Control de Lumen OS — Claude puede navegar y actuar en la interfaz."
+    }
+  }
+}
+EOF
+
+echo "[lumen-hook] Limpiando caches"
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+
+echo "[lumen-hook] Listo"
